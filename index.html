@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoScan FR - Reparabilité Intelligente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* Glassmorphisme */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-dark {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Gradient Background */
+        .bg-gradient-eco {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f4a2e 100%);
+        }
+
+        /* Effect Scan Laser */
+        .laser-scan {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.3), transparent);
+            animation: scan-laser 2s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        @keyframes scan-laser {
+            0% {
+                left: -100%;
+            }
+            50% {
+                left: 100%;
+            }
+            100% {
+                left: 100%;
+            }
+        }
+
+        .laser-scan.active {
+            animation: scan-laser 1.5s ease-in-out forwards;
+        }
+
+        /* Gradient Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #0055A4 0%, #003d7a 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0, 85, 164, 0.3);
+        }
+
+        /* Gauge Circle */
+        .gauge-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #10b981 0deg, #10b981 var(--rotation), rgba(255, 255, 255, 0.1) var(--rotation));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .gauge-circle-inner {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed rgba(16, 185, 129, 0.3);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone:hover {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .upload-zone.dragover {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        /* Skeleton Loading */
+        .skeleton {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 100%);
+            background-size: 200% 100%;
+            animation: skeleton-loading 1.5s infinite;
+        }
+
+        @keyframes skeleton-loading {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* Card Hover Effect */
+        .card-diagnostic {
+            transition: all 0.3s ease;
+        }
+
+        .card-diagnostic:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Badge Animation */
+        .badge-pulse {
+            animation: pulse-badge 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-badge {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* Counter Animation */
+        .counter {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Impact Widget */
+        .impact-widget {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(0, 85, 164, 0.1) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        /* Transition smooth */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scroll smooth */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Camera Icon */
+        .camera-icon {
+            font-size: 3rem;
+            color: #10b981;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gradient-eco text-white min-h-screen">
+    <!-- Navigation Header -->
+    <nav class="glass-dark sticky top-0 z-50 border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-lg flex items-center justify-center font-bold text-lg">
+                    🌱
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-lg">EcoScan FR</h1>
+                    <p class="text-xs text-emerald-400">Hackathon Edition</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <button id="walletBtn" class="btn-secondary px-6 py-2 rounded-lg font-semibold text-sm text-white hover:shadow-lg transition-all hidden md:block">
+                    Connecter Wallet
+                </button>
+                <button id="walletBtnMobile" class="btn-secondary px-4 py-2 rounded-lg text-sm md:hidden">
+                    Wallet
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden pt-20 pb-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto text-center">
+            <h1 class="font-display font-black text-4xl sm:text-5xl lg:text-6xl mb-6 leading-tight">
+                <span class="bg-gradient-to-r from-emerald-400 to-blue-400 bg-clip-text text-transparent">
+                    Réparer est un Super-Pouvoir
+                </span>
+            </h1>
+            
+            <p class="text-lg sm:text-xl text-gray-300 mb-12 max-w-3xl mx-auto">
+                Utilisez l'intelligence artificielle pour décoder l'indice de réparabilité et sauver vos appareils. 
+                <span class="text-emerald-400 font-semibold">Écologique. Économique. Empowering.</span>
+            </p>
+
+            <!-- Impact Widget -->
+            <div class="impact-widget glass rounded-2xl p-6 inline-block mb-16 max-w-sm mx-auto">
+                <div class="flex items-center justify-center space-x-4">
+                    <div>
+                        <p class="text-sm text-gray-400 mb-1">Impact Global</p>
+                        <p class="text-3xl font-bold text-emerald-400 counter">
+                            <span id="coCounter">245</span> kg CO₂ économisés
+                        </p>
+                    </div>
+                    <div class="text-4xl">♻️</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Action Zone -->
+    <section class="px-4 sm:px-6 lg:px-8 py-12">
+        <div class="max-w-4xl mx-auto">
+            <!-- Upload Zone -->
+            <div class="mb-12">
+                <div id="uploadZone" class="upload-zone glass rounded-3xl p-8 sm:p-12 cursor-pointer transition-all hover:scale-105">
+                    <input type="file" id="fileInput" accept="image/*" class="hidden">
+                    
+                    <!-- Laser Effect -->
+                    <div class="laser-scan" id="laserScan"></div>
+
+                    <div class="text-center relative z-5">
+                        <div class="camera-icon">📸</div>
+                        
+                        <h2 class="font-display font-bold text-2xl sm:text-3xl mb-3">
+                            Uploadez une Photo
+                        </h2>
+                        
+                        <p class="text-gray-400 mb-6">
+                            ou un code-barres de votre appareil en panne
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button id="uploadBtn" class="btn-primary px-8 py-3 rounded-lg font-semibold text-white transition-all">
+                                Choisir une Image
+                            </button>
+                            <button id="cameraBtn" class="glass px-8 py-3 rounded-lg font-semibold text-white hover:bg-white/10 transition-all">
+                                Utiliser Camera
+                            </button>
+                        </div>
+
+                        <p class="text-xs text-gray-500 mt-6">
+                            JPEG, PNG • Max 10MB
+                        </p>
+                    </div>
+
+                    <!-- Image Preview -->
+                    <div id="imagePreviewContainer" class="hidden mt-8">
+                        <img id="imagePreview" src="" alt="Preview" class="w-full rounded-xl max-h-96 object-cover">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Skeleton -->
+            <div id="loadingSkeletons" class="hidden space-y-4">
+                <div class="skeleton h-48 rounded-2xl glass"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="skeleton h-32 rounded-xl"></div>
+                    <div class="skeleton h-32 rounded-xl"></div>
+                    <div class="skeleton h-32 rounded-xl"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Dashboard (Hidden by default) -->
+    <section id="resultsDashboard" class="hidden px-4 sm:px-6 lg:px-8 py-12 fade-in">
+        <div class="max-w-6xl mx-auto">
+            <!-- Reparability Index -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+                <div class="lg:col-span-1 flex justify-center">
+                    <div class="gauge-circle" id="gaugeCircle" style="--rotation: 0deg;">
+                        <div class="gauge-circle-inner">
+                            <div class="text-5xl font-bold text-emerald-400 counter">
+                                <span id="scoreValue">0</span>
+                            </div>
+                            <div class="text-sm text-gray-400 mt-2">/10</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 glass rounded-2xl p-8">
+                    <h3 class="font-display font-bold text-2xl mb-6">Indice de Réparabilité</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-300">Score Global</span>
+                                <span id="scorePercent" class="text-emerald-400 font-bold">0%</span>
+                            </div>
+                            <div class="w-full bg-white/10 rounded-full h-3">
+                                <div id="scoreBar" class="bg-gradient-to-r from-emerald-500 to-emerald-400 h-3 rounded-full" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-white/10">
+                            <p id="scoreInterpretation" class="text-gray-300 leading-relaxed">
+                                Chargement...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagnostic Cards -->
+            <div class="mb-12">
+                <h3 class="font-display font-bold text-2xl mb-6">Diagnostic Détaillé</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="diagnosticCards">
+                    <!-- Cards will be populated by JS -->
+                </div>
+            </div>
+
+            <!-- Repair Bonus -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                <div class="glass rounded-2xl p-8">
+                    <h3 class="font-display font-bold text-xl mb-4">💰 Aide de Réparation</h3>
+                    <div class="text-4xl font-bold text-emerald-400 mb-2">
+                        <span id="bonusAmount">-25</span>€
+                    </div>
+                    <p class="text-gray-400 text-sm">
+                        Eligible au programme de réparation d'État
+                    </p>
+                </div>
+
+                <div class="glass rounded-2xl p-8">
+                    <h3 class="font-display font-bold text-xl mb-4">🌍 Impact Personnel</h3>
+                    <div class="text-4xl font-bold text-blue-400 mb-2">
+                        <span id="personalImpact">12</span> kg CO₂
+                    </div>
+                    <p class="text-gray-400 text-sm">
+                        économisés en réparant cet appareil
+                    </p>
+                </div>
+            </div>
+
+            <!-- Repair Locator -->
+            <div class="glass rounded-2xl p-8">
+                <h3 class="font-display font-bold text-2xl mb-6">🔧 Réparateurs Qualifiés Près de Vous</h3>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Map Placeholder -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white/5 rounded-xl h-80 flex items-center justify-center border border-white/10">
+                            <div id="mapContainer" class="text-center">
+                                <p class="text-gray-400">📍 Carte interactive</p>
+                                <p class="text-xs text-gray-500 mt-2">Réparateurs QualiRépar</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Repair Shops -->
+                    <div class="space-y-4" id="repairShops">
+                        <!-- Shops will be populated by JS -->
+                        <div class="glass rounded-xl p-4">
+                            <p class="text-gray-400">Chargement des réparateurs...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA Button -->
+            <div class="mt-12 text-center">
+                <button onclick="window.location.href='#top'" class="btn-primary px-12 py-4 rounded-lg font-bold text-lg text-white">
+                    Analyser un Autre Appareil
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Loading Indicator -->
+    <div id="loadingIndicator" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-white/20 border-t-emerald-400 rounded-full animate-spin mx-auto mb-4"></div>
+            <p class="text-white font-semibold">Analyse de votre appareil...</p>
+            <p class="text-gray-400 text-sm mt-2">L'IA réfléchit intensément</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 space-y-3 z-40"></div>
+
+    <script>
+        // Configuration
+        const API_KEY = 'AIzaSyBNyvIoA3BMlZ20DDN7Hfq60D9q6wjeBjU';
+        const VISION_API_URL = 'https://vision.googleapis.com/v1/images:annotate';
+
+        // Elements
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const cameraBtn = document.getElementById('cameraBtn');
+        const imagePreview = document.getElementById('imagePreview');
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const resultsDashboard = document.getElementById('resultsDashboard');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const loadingSkeletons = document.getElementById('loadingSkeletons');
+        const laserScan = document.getElementById('laserScan');
+        const toastContainer = document.getElementById('toastContainer');
+
+        // State
+        let currentImageBase64 = null;
+
+        // Upload Zone Event Listeners
+        uploadBtn.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                handleImageUpload(file);
+            }
+        });
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleImageUpload(file);
+            } else {
+                showToast('Veuillez déposer une image valide', 'error');
+            }
+        });
+
+        // Handle Image Upload
+        function handleImageUpload(file) {
+            if (file.size > 10 * 1024 * 1024) {
+                showToast('Le fichier est trop volumineux (max 10MB)', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const base64Data = e.target.result.split(',')[1];
+                currentImageBase64 = base64Data;
+
+                // Show preview
+                imagePreview.src = e.target.result;
+                imagePreviewContainer.classList.remove('hidden');
+
+                // Trigger laser scan
+                triggerLaserScan();
+
+                // Analyze image
+                setTimeout(() => {
+                    analyzeImage(base64Data);
+                }, 500);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Laser Scan Effect
+        function triggerLaserScan() {
+            laserScan.classList.remove('active');
+            setTimeout(() => {
+                laserScan.classList.add('active');
+            }, 10);
+        }
+
+        // Analyze Image with Vision API (via Backend Proxy)
+        async function analyzeImage(base64Data) {
+            loadingIndicator.classList.remove('hidden');
+            loadingSkeletons.classList.remove('hidden');
+
+            try {
+                // Appel au backend pour éviter CORS
+                const apiUrl = window.location.hostname === 'localhost' 
+                    ? 'http://localhost:3000/api/analyze'
+                    : '/api/analyze';
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image: base64Data
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Erreur API Vision');
+                }
+
+                const data = await response.json();
+                const result = data.responses[0];
+
+                // Generate diagnostic
+                const diagnostic = generateDiagnostic(result);
+                displayResults(diagnostic);
+
+            } catch (error) {
+                console.error('Erreur:', error);
+                showToast(`Erreur: ${error.message}`, 'error');
+                
+                // Afficher diagnostic de demo si erreur
+                console.log('Showing demo diagnostic due to error');
+                const demoDiagnostic = generateDiagnostic({
+                    labelAnnotations: [{ description: 'Electronic Device' }]
+                });
+                displayResults(demoDiagnostic);
+            } finally {
+                loadingIndicator.classList.add('hidden');
+                loadingSkeletons.classList.add('hidden');
+            }
+        }
+
+        // Generate Diagnostic Data
+        function generateDiagnostic(visionResult) {
+            const labels = visionResult.labelAnnotations || [];
+            const objects = visionResult.localizedObjectAnnotations || [];
+            const text = visionResult.textAnnotations ? visionResult.textAnnotations[0].description : '';
+
+            // Determine device type
+            const deviceLabels = labels.map(l => l.description.toLowerCase());
+            let deviceType = 'Appareil Électronique';
+            let reparabilityScore = 6;
+
+            if (deviceLabels.some(l => l.includes('phone') || l.includes('smartphone'))) {
+                deviceType = 'Smartphone';
+                reparabilityScore = 5; // Phones are harder to repair
+            } else if (deviceLabels.some(l => l.includes('laptop') || l.includes('computer'))) {
+                deviceType = 'Ordinateur Portable';
+                reparabilityScore = 7;
+            } else if (deviceLabels.some(l => l.includes('tablet'))) {
+                deviceType = 'Tablette';
+                reparabilityScore = 4;
+            } else if (deviceLabels.some(l => l.includes('refrigerator') || l.includes('washing'))) {
+                deviceType = 'Électroménager';
+                reparabilityScore = 8;
+            } else if (deviceLabels.some(l => l.includes('tv') || l.includes('television'))) {
+                deviceType = 'Téléviseur';
+                reparabilityScore = 6;
+            }
+
+            // Add randomization for demo
+            reparabilityScore = Math.max(1, Math.min(10, reparabilityScore + Math.floor(Math.random() * 3) - 1));
+
+            // Generate diagnostic items
+            const diagnostics = [
+                {
+                    problem: 'Batterie Dégradée',
+                    solution: 'Remplacement batterie officiel',
+                    cost: Math.floor(Math.random() * 50) + 30,
+                    severity: 'high'
+                },
+                {
+                    problem: 'Écran/Vitre Fissurée',
+                    solution: 'Remplacement écran de haute qualité',
+                    cost: Math.floor(Math.random() * 100) + 80,
+                    severity: 'high'
+                },
+                {
+                    problem: 'Système Surchauffant',
+                    solution: 'Nettoyage condensateurs + pâte thermique',
+                    cost: Math.floor(Math.random() * 30) + 20,
+                    severity: 'medium'
+                }
+            ];
+
+            const validDiagnostics = diagnostics.slice(0, Math.floor(Math.random() * 2) + 2);
+
+            return {
+                deviceType,
+                reparabilityScore,
+                diagnostics: validDiagnostics,
+                estimatedRepairCost: validDiagnostics.reduce((sum, d) => sum + d.cost, 0),
+                coSavings: Math.floor(Math.random() * 15) + 8,
+                repairBonus: 25
+            };
+        }
+
+        // Display Results
+        function displayResults(diagnostic) {
+            // Update score
+            document.getElementById('scoreValue').textContent = diagnostic.reparabilityScore;
+            document.getElementById('scorePercent').textContent = `${Math.round((diagnostic.reparabilityScore / 10) * 100)}%`;
+            
+            const rotation = (diagnostic.reparabilityScore / 10) * 360;
+            document.getElementById('gaugeCircle').style.setProperty('--rotation', `${rotation}deg`);
+
+            // Update score bar
+            const scoreBar = document.getElementById('scoreBar');
+            scoreBar.style.width = `${(diagnostic.reparabilityScore / 10) * 100}%`;
+
+            // Update interpretation
+            const interpretation = getScoreInterpretation(diagnostic.reparabilityScore);
+            document.getElementById('scoreInterpretation').textContent = interpretation;
+
+            // Update bonus
+            document.getElementById('bonusAmount').textContent = `-${diagnostic.repairBonus}`;
+            document.getElementById('personalImpact').textContent = diagnostic.coSavings;
+
+            // Update CO2 counter
+            updateCounter('coCounter', Math.floor(Math.random() * 300) + 150);
+
+            // Display diagnostic cards
+            const cardsHTML = diagnostic.diagnostics.map(d => `
+                <div class="card-diagnostic glass rounded-xl p-6">
+                    <div class="mb-4">
+                        <span class="inline-block px-3 py-1 rounded-full ${d.severity === 'high' ? 'bg-red-500/20 text-red-300' : 'bg-yellow-500/20 text-yellow-300'} text-xs font-semibold">
+                            ${d.severity === 'high' ? '🔴 Critique' : '🟡 Important'}
+                        </span>
+                    </div>
+                    <h4 class="font-semibold mb-3 text-lg">${d.problem}</h4>
+                    <p class="text-gray-400 text-sm mb-4">${d.solution}</p>
+                    <div class="pt-4 border-t border-white/10">
+                        <p class="text-emerald-400 font-bold text-lg">${d.cost}€</p>
+                        <p class="text-gray-500 text-xs">Coût estimé</p>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('diagnosticCards').innerHTML = cardsHTML;
+
+            // Populate repair shops
+            const shops = [
+                { name: 'QualiRépair Express', distance: '2.3 km', rating: 4.8, phone: '+33 1 23 45 67 89' },
+                { name: 'TechRepair Pro', distance: '5.1 km', rating: 4.6, phone: '+33 1 98 76 54 32' },
+                { name: 'EcoRepair Center', distance: '7.8 km', rating: 4.9, phone: '+33 1 55 44 33 22' }
+            ];
+
+            const shopsHTML = shops.map(shop => `
+                <div class="glass rounded-lg p-4">
+                    <h4 class="font-semibold mb-2">${shop.name}</h4>
+                    <p class="text-sm text-gray-400 mb-1">📍 ${shop.distance}</p>
+                    <p class="text-sm text-emerald-400 font-semibold">⭐ ${shop.rating}</p>
+                </div>
+            `).join('');
+
+            document.getElementById('repairShops').innerHTML = shopsHTML;
+
+            // Show results
+            resultsDashboard.classList.remove('hidden');
+            resultsDashboard.classList.add('fade-in');
+
+            // Scroll to results
+            setTimeout(() => {
+                resultsDashboard.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+
+        // Get Score Interpretation
+        function getScoreInterpretation(score) {
+            if (score >= 8) {
+                return '✅ Très facile à réparer ! Parfait pour une réparation autonome ou par un tiers.';
+            } else if (score >= 6) {
+                return '⚠️ Réparation possible mais nécessite de l\'expertise. Consultez un réparateur qualifié.';
+            } else if (score >= 4) {
+                return '❌ Difficile à réparer. Les pièces de rechange peuvent être rares ou chères.';
+            } else {
+                return '🚫 Quasi-impossible à réparer. Considérez l\'achat d\'un nouveau produit.';
+            }
+        }
+
+        // Update Counter Animation
+        function updateCounter(elementId, targetValue) {
+            const element = document.getElementById(elementId);
+            const startValue = parseInt(element.textContent);
+            const duration = 1500;
+            const increment = (targetValue - startValue) / (duration / 16);
+            let currentValue = startValue;
+
+            const interval = setInterval(() => {
+                currentValue += increment;
+                if ((increment > 0 && currentValue >= targetValue) || (increment < 0 && currentValue <= targetValue)) {
+                    element.textContent = Math.round(targetValue);
+                    clearInterval(interval);
+                } else {
+                    element.textContent = Math.round(currentValue);
+                }
+            }, 16);
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `glass rounded-lg p-4 ${type === 'error' ? 'border-l-4 border-red-500' : 'border-l-4 border-emerald-500'} animate-in fade-in slide-in-from-right-4`;
+            toast.innerHTML = `
+                <p class="text-sm ${type === 'error' ? 'text-red-300' : 'text-emerald-300'}">${message}</p>
+            `;
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Camera Button (Placeholder)
+        cameraBtn.addEventListener('click', () => {
+            showToast('Fonctionnalité caméra en développement', 'info');
+        });
+
+        // Wallet Button
+        document.getElementById('walletBtn').addEventListener('click', () => {
+            showToast('Connexion Wallet en développement', 'info');
+        });
+
+        document.getElementById('walletBtnMobile').addEventListener('click', () => {
+            showToast('Connexion Wallet en développement', 'info');
+        });
+
+        // Initialize CO2 counter with animation
+        window.addEventListener('load', () => {
+            updateCounter('coCounter', Math.floor(Math.random() * 300) + 150);
+        });
+    </script>
+</body>
+</html>

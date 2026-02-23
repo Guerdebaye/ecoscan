@@ -1,0 +1,21 @@
+{
+  "buildCommand": "echo 'Static site - no build needed'",
+  "devCommand": "python -m http.server 3000",
+  "installCommand": "echo 'No dependencies'",
+  "framework": null,
+  "projectSettings": {
+    "sourceFilesOutsideRootDirectory": false
+  },
+  "env": [
+    {
+      "key": "GOOGLE_VISION_API_KEY",
+      "value": "AIzaSyBNyvIoA3BMlZ20DDN7Hfq60D9q6wjeBjU",
+      "type": "secret"
+    }
+  ],
+  "git": {
+    "productionBranch": "main"
+  },
+  "regions": ["cdg1"],
+  "public": true
+}

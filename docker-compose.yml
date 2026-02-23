@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  ecoscan-fr:
+    build: .
+    container_name: ecoscan-fr-app
+    ports:
+      - "8080:80"
+    environment:
+      - ENVIRONMENT=production
+      - TZ=Europe/Paris
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - ecoscan-network
+
+  # Optionnel: API backend pour les réparations
+  # api:
+  #   image: node:18-alpine
+  #   container_name: ecoscan-api
+  #   working_dir: /app
+  #   volumes:
+  #     - ./api:/app
+  #   ports:
+  #     - "3000:3000"
+  #   environment:
+  #     - NODE_ENV=production
+  #     - GOOGLE_VISION_API_KEY=${GOOGLE_VISION_API_KEY}
+  #   restart: unless-stopped
+  #   networks:
+  #     - ecoscan-network
+
+networks:
+  ecoscan-network:
+    driver: bridge
