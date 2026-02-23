@@ -9,7 +9,7 @@
   "env": [
     {
       "key": "GOOGLE_VISION_API_KEY",
-      "value": "AIzaSyBNyvIoA3BMlZ20DDN7Hfq60D9q6wjeBjU",
+      "value": "API_KEY",
       "type": "secret"
     }
   ],
@@ -19,3 +19,4 @@
   "regions": ["cdg1"],
   "public": true
 }
+
